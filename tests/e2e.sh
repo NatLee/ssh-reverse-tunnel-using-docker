@@ -9,9 +9,9 @@
 # inside sends everything through router, which NATs lan -> wan and drops new
 # connections the other way. So inside can reach outside, but nothing on wan
 # can reach inside or nas: the situation the reverse tunnel is for. The
-# addresses come from the documentation ranges and match the README examples.
+# addresses come from the documentation ranges and match the examples in the README and docs/.
 #
-# The test installs both ends without questions (as in the README), logs in
+# The test installs both ends without questions (as in docs/install.md), logs in
 # from laptop through the tunnel and reaches nas through it, restarts and
 # recreates containers, runs both installs again on a terminal, then uninstalls
 # both ends and checks that no container, network, image or file is left behind.
@@ -149,7 +149,7 @@ as_root inside ping -c 1 -W 2 "$OUTSIDE_IP" >/dev/null || fail "inside cannot re
 eventually 30 as_root inside wget -q -T 3 -O- "http://$NAS_IP/" || fail "inside cannot reach nas"
 pass "laptop and outside cannot reach $INSIDE_IP or $NAS_IP; inside reaches $OUTSIDE_IP (through router) and $NAS_IP"
 
-step "README 'No questions': keygen on inside, install server --yes --authorize-key, install client --yes"
+step "docs/install.md 'Without questions': keygen on inside, install server --yes --authorize-key, install client --yes"
 on inside sh -c 'mkdir -p ~/.ssh && ssh-keygen -q -t ed25519 -N "" -C tester@inside -f ~/.ssh/id_ed25519'
 on inside ./tunnel.sh keygen client
 on inside sh -c './tunnel.sh pubkey > ~/tunnel.pub'
@@ -272,9 +272,9 @@ on inside ./tunnel.sh start >/dev/null 2>&1
 eventually "$WAIT" login_from_laptop || fail "the tunnel did not come back after stop / start"
 on inside ./tunnel.sh logs --tail 200 >"$WORK/logs.txt" 2>&1
 has "$WORK/logs.txt" "Start AutoSSH" || fail "logs do not show autossh"
-# The two warnings the README's troubleshooting section calls expected.
-has "$WORK/logs.txt" "Permissions could not be set" || fail "no read-only warning in the logs (README says there is one)"
-has "$WORK/logs.txt" "are not owned by root" || fail "no custom script banner in the logs (README says there is one)"
+# The two warnings docs/security-and-troubleshooting.md calls expected.
+has "$WORK/logs.txt" "Permissions could not be set" || fail "no read-only warning in the logs (docs/security-and-troubleshooting.md says there is one)"
+has "$WORK/logs.txt" "are not owned by root" || fail "no custom script banner in the logs (docs/security-and-troubleshooting.md says there is one)"
 on inside ./tunnel.sh status >"$WORK/status.txt"
 grep -q "^$CLIENT_CONTAINER .*Up" "$WORK/status.txt" || fail "status does not show $CLIENT_CONTAINER running"
 has "$WORK/status.txt" "ssh -p $TUNNEL_PORT " || fail "status does not say how to connect"
@@ -321,7 +321,7 @@ has "$WORK/keygen-again.log" "keygen.sh is now: ./tunnel.sh keygen client" || fa
 [ "$(on inside ./tunnel.sh pubkey)" != "$TUNNEL_PUB" ] || fail "keygen.sh did not make a new tunnel key"
 pass "keygen.sh runs ./tunnel.sh keygen client and replaces the keys"
 
-step "README troubleshooting: forget the outside server's host key"
+step "docs troubleshooting: forget the outside server's host key"
 on inside ssh-keygen -R "[$OUTSIDE_IP]:$SSH_PORT" -f src/root_ssh_key/known_hosts >"$WORK/forget.log" 2>&1
 has "$WORK/forget.log" "[$OUTSIDE_IP]:$SSH_PORT found" || fail "ssh-keygen -R did not find the host key"
 pass "ssh-keygen -R \"[$OUTSIDE_IP]:$SSH_PORT\" -f src/root_ssh_key/known_hosts removes it"
