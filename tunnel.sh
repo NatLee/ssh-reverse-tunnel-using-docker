@@ -713,7 +713,7 @@ test_outside() {
             rm -f "$errors"
             return 1
             ;;
-        0) warn "the outside server accepts the tunnel key, but lets it run commands. Limit it to the tunnel: see \"A plain SSH server\" in the README." ;;
+        0) warn "the outside server accepts the tunnel key, but lets it run commands. Limit it to the tunnel: see \"A plain SSH server\" in docs/install.md." ;;
         *) ok "the outside server accepts the tunnel key, for the tunnel only (no shell)" ;;
     esac
     rm -f "$errors"
@@ -745,7 +745,7 @@ get_key_onto_server() {
     info "On the outside server, in its copy of this repo, run:"
     printf '\n    ./tunnel.sh authorize '\''%s'\''\n\n' "$pub"
     info "A plain SSH server: add this line to ~$(env_get REVERSE_SERVER_USER_NAME)/.ssh/authorized_keys there"
-    info "(it limits the key to the tunnel port), see \"A plain SSH server\" in the README:"
+    info "(it limits the key to the tunnel port), see \"A plain SSH server\" in docs/install.md:"
     printf '\n    %s\n\n' "$(server_key_line)"
     if [ "$COPY_KEY" = 1 ]; then
         choice=2
